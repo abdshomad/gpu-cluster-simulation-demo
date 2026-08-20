@@ -1,0 +1,45 @@
+services:
+  # ============================================================================
+  # Production / Preview Service
+  # Serves the optimized production build. Injects env variables at startup.
+  # ============================================================================
+  gpu-cluster-simulation:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: gpu-cluster-simulation-prod
+    ports:
+      - "${PORT:-3038}:3038"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    env_file:
+      - path: .env
+        required: false
+      - path: .secrets
+        required: false
+    restart: unless-stopped
+
+  # ============================================================================
+  # Development Service
+  # Runs Vite dev server with hot-reloading (HMR) enabled via volumes.
+  # ============================================================================
+  gpu-cluster-simulation-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    container_name: gpu-cluster-simulation-dev
+    ports:
+      - "${PORT:-3038}:3038"
+    environment:
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+    env_file:
+      - path: .env
+        required: false
+      - path: .secrets
+        required: false
+    volumes:
+      - ./gpu-cluster-simulation:/app
+      - /app/node_modules
+    restart: unless-stopped
